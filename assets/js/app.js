@@ -48,7 +48,7 @@
   });
 
   // Khởi tạo các module tích hợp
-  window.ExcelIO.initImport();
+  
   window.ExcelIO.initExport();
   window.GSheetsSync.init();
 })();
