@@ -19,7 +19,7 @@ window.Renderer = {
 
     // 1. KPIs
     const hd = R.filter(r => r[8]);
-    const due = hd.filter(r => r[8] === td).length;
+    const due = hd.filter(r => r[8] === td).length;     document.querySelector('#fh option[value="td"]').textContent = `Hạn hôm nay (${due})`;
     const od = hd.filter(r => r[8] < td).length;
     const wk = hd.filter(r => { const d = window.AppState.dd(r[8]); return d >= 0 && d <= 7; }).length;
     const no = R.length - hd.length;
