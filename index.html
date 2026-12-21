@@ -9,7 +9,7 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261221-sync-note">
 </head>
 <body>
   <main>
@@ -21,10 +21,10 @@
     <div class="bar">
       <label class="up">Cập nhật từ file Excel<input type="file" id="fl" accept=".xlsx,.xls"></label>
       <button type="button" class="up" id="gs" style="border:0;font:inherit;font-weight:500;margin-left:8px" hidden>Cập nhật từ Google Sheet</button>
-      <span class="sync-note">Tự đồng bộ mỗi 30 giây khi dashboard đang mở.</span>
       <button type="button" class="up" id="xl" style="border:0;font:inherit;font-weight:500;margin-left:8px" hidden>Xuất Excel</button>
       <span id="msg" role="status"></span>
     </div>
+    <p class="sync-note">Tự đồng bộ mỗi 30 giây khi dashboard đang mở.</p>
 
     <div class="kpis" id="kpis"></div>
 
