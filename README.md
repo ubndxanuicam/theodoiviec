@@ -8,7 +8,7 @@ Mở `index.html` bằng trình duyệt hoặc phục vụ thư mục này qua m
 
 ## Cấu hình riêng tư
 
-Dashboard đọc dữ liệu chỉ-đọc từ trang tính Google Sheet được cấu hình bằng mã `gid`. ID bảng tính và mã trang tính là công khai; chủ sở hữu phải cho phép truy cập công khai.
+Dashboard đọc dữ liệu chỉ-đọc từ các tab Google Sheets được khai báo trong `assets/js/config.js`. ID bảng tính và mã tab (`gid`) đều công khai; chủ sở hữu phải cấp quyền xem công khai.
 
 Ứng dụng tự đồng bộ ngay khi mở và lặp lại mỗi 30 giây; có thể bấm “Cập nhật từ Google Sheet” để đồng bộ thủ công. Vì đây là ứng dụng phía trình duyệt, mọi dữ liệu trong sheet công khai có thể được bất kỳ ai truy cập. Không dùng cách này cho dữ liệu cá nhân, nội bộ hoặc bí mật; hãy dùng backend có xác thực nếu cần giữ sheet riêng tư.
 
