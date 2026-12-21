@@ -3,7 +3,9 @@ window.Renderer = {
     window.AppState.updateToday();
     const { R, td } = window.AppState;
     const { esc, fm, pc } = window.Utils;
-    const { cnt, getOverdueStatus, isDone } = window.Analytics;
+    const cnt = window.Analytics.cnt.bind(window.Analytics);
+    const getOverdueStatus = window.Analytics.getOverdueStatus.bind(window.Analytics);
+    const isDone = window.Analytics.isDone.bind(window.Analytics);
     const sheetSelect = document.getElementById("fs");
     const selectedSheet = window.AppState.tab;
     const sheets = [...new Set([

@@ -1,10 +1,48 @@
 window.GSheetsSync = {
   async init() {
-    const mcp = window.claude && await window.claude.use("mcp");
-    if (!mcp) return;
+    const { GSHEET_ID, SHEET_NAMES, AUTO_SYNC_MS } = window.APP_CONFIG;
+    if (!GSHEET_ID || !SHEET_NAMES.length) return;
+
     const b = document.getElementById("gs");
     const msg = document.getElementById("msg");
     b.hidden = false;
+
+    const requestSheet = sheet => new Promise((resolve, reject) => {
+      window.google = window.google || {};
+      window.google.visualization = window.google.visualization || {};
+      window.google.visualization.Query = window.google.visualization.Query || {};
+
+      const query = window.google.visualization.Query;
+      const previousHandler = query.setResponse;
+      const script = document.createElement("script");
+      const timeout = setTimeout(() => {
+        cleanup();
+        reject(new Error(`Hết thời gian chờ sheet "${sheet}".`));
+      }, 15000);
+
+      const cleanup = () => {
+        clearTimeout(timeout);
+        script.remove();
+        if (query.setResponse === onResponse) {
+          if (previousHandler) query.setResponse = previousHandler;
+          else delete query.setResponse;
+        }
+      };
+
+      const onResponse = data => {
+        cleanup();
+        resolve(data);
+      };
+
+      query.setResponse = onResponse;
+      script.referrerPolicy = "no-referrer";
+      script.onerror = () => {
+        cleanup();
+        reject(new Error(`Không thể đọc sheet "${sheet}".`));
+      };
+      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(GSHEET_ID)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheet)}&_=${Date.now()}`;
+      document.head.appendChild(script);
+    });
 
     const load = async () => {
       if (b.disabled) return;
@@ -12,27 +50,48 @@ window.GSheetsSync = {
       msg.textContent = "Đang đọc Google Sheet...";
       try {
         const rows = [];
-        await mcp.invalidate("Google Sheets").catch(() => {});
-        const { t, ds } = window.Utils;
+        const t = value => window.Utils.t(value);
+        const ds = value => window.Utils.ds(value);
 
-        for (const n of window.APP_CONFIG.SHEET_NAMES) {
-          const res = await mcp.callTool("Google Sheets", "get_values", {
-            spreadsheetId: window.APP_CONFIG.GSHEET_ID,
-            range: `'${n}'!A1:Z1000`
-          });
-          let d = res.payload;
-          if (typeof d === "string") d = JSON.parse(d);
-          const a = d.values || [];
-          const h = a.findIndex(r => t(r[0]).toUpperCase() === "STT");
-          if (h < 0) continue;
-          const nc = a[h].findIndex(v => t(v).normalize("NFC").toLowerCase() === "ngày sản phẩm");
-          a.slice(h + 1).forEach(r => {
-            if (!/^\d+$/.test(t(r[0])) || !(t(r[1]) || t(r[2]))) return;
-            rows.push([n, Number(r[0]), t(r[1]), t(r[2]), t(r[3]) || "Chưa ghi", t(r[4]) || "Chưa ghi", t(r[5]) || "Chưa ghi", t(r[6]), ds(r[7]), t(r[8]), t(r[9]) || "Chưa cập nhật", nc < 0 ? "" : ds(r[nc])]);
+        for (const n of SHEET_NAMES) {
+          const response = await requestSheet(n);
+          if (response.status !== "ok" || !response.table) {
+            throw new Error(`Google Sheets không trả dữ liệu hợp lệ cho sheet "${n}".`);
+          }
+
+          const table = response.table;
+          const productDateColumn = table.cols.findIndex(c =>
+            t(c.label).normalize("NFC").toLowerCase() === "ngày sản phẩm"
+          );
+          table.rows.forEach(row => {
+            const cells = Array.isArray(row.c) ? row.c : [];
+            const values = cells.map(cell => {
+              if (!cell) return "";
+              return cell.f !== undefined && cell.f !== null ? cell.f : cell.v;
+            });
+            const serial = t(values[0]);
+            if (!/^\d+$/.test(serial) || !(t(values[1]) || t(values[2]))) return;
+
+            const formatDate = value => {
+              const raw = String(value == null ? "" : value);
+              const gvizDate = raw.match(/^Date\((\d+),(\d+),(\d+)\)$/);
+              if (gvizDate) {
+                return `${gvizDate[1]}-${String(Number(gvizDate[2]) + 1).padStart(2, "0")}-${String(gvizDate[3]).padStart(2, "0")}`;
+              }
+              if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+              return ds(value);
+            };
+
+            rows.push([
+              n, Number(serial), t(values[1]), t(values[2]), t(values[3]) || "Chưa ghi",
+              t(values[4]) || "Chưa ghi", t(values[5]) || "Chưa ghi", t(values[6]),
+              formatDate(values[7]), t(values[8]), t(values[9]) || "Chưa cập nhật",
+              productDateColumn < 0 ? "" : formatDate(values[productDateColumn])
+            ]);
           });
         }
 
-        if (!rows.length) throw { code: "empty" };
+        if (!rows.length) throw new Error("Không tìm thấy nhiệm vụ nào trong các sheet đã cấu hình.");
         const ids = ["fcv", "fpb", "fld", "fh"];
         const keep = ids.map(i => document.getElementById(i).value);
         window.AppState.ALL = rows;
@@ -43,24 +102,21 @@ window.GSheetsSync = {
 
         document.getElementById("src").textContent = `Văn phòng HĐND và UBND xã Núi Cấm · Đọc lúc ${new Date().toLocaleString("vi-VN")}`;
         msg.textContent = `Đã cập nhật ${rows.length} nhiệm vụ.`;
-      } catch (e) {
-        const c = e && e.code;
-        msg.textContent = "Chưa đọc được Google Sheet, đang giữ số liệu cũ. " +
-          (c === "server_not_connected" ? "Hãy kết nối Google Sheets trong Claude."
-            : c === "needs_reauth" ? "Hãy kết nối lại Google Sheets."
-            : c === "empty" ? "Không tìm thấy nhiệm vụ nào."
-            : "Hãy cho phép quyền truy cập, kiểm tra quyền xem bảng tính rồi bấm thử lại.");
+      } catch (error) {
+        console.error("Google Sheets sync failed.", error);
+        msg.textContent = `Chưa cập nhật được Google Sheets: ${error.message}`;
+      } finally {
+        b.disabled = false;
       }
-      b.disabled = false;
     };
 
     let last = 0;
     const run = () => { last = Date.now(); load(); };
     b.onclick = run;
     run();
-    setInterval(() => { if (!document.hidden) run(); }, window.APP_CONFIG.AUTO_SYNC_MS);
+    setInterval(() => { if (!document.hidden) run(); }, AUTO_SYNC_MS);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && Date.now() - last > window.APP_CONFIG.AUTO_SYNC_MS) run();
+      if (!document.hidden && Date.now() - last > AUTO_SYNC_MS) run();
     });
   }
 };
