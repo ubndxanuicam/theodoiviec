@@ -53,7 +53,7 @@ window.ExcelIO = {
         const od = LX.filter(r => {
           const x = window.Analytics.getOverdueStatus(r);
           return x === "q" || x === "t";
-        }).map(r => {
+        }).sort((a, b) => {           return a[8].localeCompare(b[8]) || Number(a[1]) - Number(b[1]);         }).map(r => {
           const d = window.Analytics.getProductDate(r) || td;
           const delay = Math.round((Date.parse(d) - Date.parse(r[8])) / 864e5);
           return [r[1], r[2], r[3], r[4], r[5], r[6], r[7], window.Utils.formatFullDate(r[8]), r[9], r[10], delay];
