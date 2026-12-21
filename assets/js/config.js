@@ -1,6 +1,9 @@
 window.APP_CONFIG = {
   GSHEET_ID: "1CIE_8IWX81KCcJigiH2p9dpBG1IACdNlhgTsRIlIJ3c",
-  SHEETS: [{ label: "Bảng theo dõi văn bản", gid: "624982172" }],
+  SHEETS: [
+    { label: "Nguyễn Hùng Cường", gid: "1321052169" },
+    { label: "Nguyễn Thị Huệ", gid: "624982172" }
+  ],
   AUTO_SYNC_MS: 30000,
   EXPORT_HEADERS: [
     "Nguồn dữ liệu", "STT", "Số, ký hiệu văn bản", "Trích yếu",
