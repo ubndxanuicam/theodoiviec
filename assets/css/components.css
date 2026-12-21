@@ -39,6 +39,7 @@ tbody tr:hover { background: var(--soft); }
 .pc span, .pc small { color: var(--mut); font-size: 12px; }
 
 .bar { margin: 0 0 24px; }
+.sync-note { margin-left: 12px; color: var(--mut); font-size: 12px; }
 .up { position: relative; display: inline-block; background: var(--bar); color: var(--sf); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; }
 .up input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .up:focus-within { outline: 2px solid var(--ac); outline-offset: 2px; }
