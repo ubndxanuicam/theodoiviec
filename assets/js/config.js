@@ -3,7 +3,7 @@ window.APP_CONFIG = {
   SHEETS: [{ label: "Bảng theo dõi văn bản", gid: "624982172" }],
   AUTO_SYNC_MS: 30000,
   EXPORT_HEADERS: [
-    "Người theo dõi (tab)", "STT", "Số, ký hiệu văn bản", "Trích yếu",
+    "Nguồn dữ liệu", "STT", "Số, ký hiệu văn bản", "Trích yếu",
     "Lãnh đạo chỉ đạo", "Phòng chủ trì", "Chuyên viên", "Phối hợp",
     "Hạn hoàn thành", "Sản phẩm", "Tình trạng"
   ],
