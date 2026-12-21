@@ -56,7 +56,7 @@ window.ExcelIO = {
         }).map(r => {
           const d = window.Analytics.getProductDate(r) || td;
           const delay = Math.round((Date.parse(d) - Date.parse(r[8])) / 864e5);
-          return [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], window.Utils.formatFullDate(r[8]), r[9], r[10], delay];
+          return [r[1], r[2], r[3], r[4], r[5], r[6], r[7], window.Utils.formatFullDate(r[8]), r[9], r[10], delay];
         });
 
         if (!od.length) {
@@ -65,8 +65,8 @@ window.ExcelIO = {
         }
 
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet([EXPORT_HEADERS.concat(["Số ngày chậm"]), ...od]);
-        ws["!cols"] = EXPORT_WIDTHS.concat([12]).map(x => ({ wch: x }));
+        const ws = XLSX.utils.aoa_to_sheet([EXPORT_HEADERS.slice(1).concat(["Số ngày chậm"]), ...od]);
+        ws["!cols"] = EXPORT_WIDTHS.slice(1).concat([12]).map(x => ({ wch: x }));
         XLSX.utils.book_append_sheet(wb, ws, "Quá hạn");
         const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
 
