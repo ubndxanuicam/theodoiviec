@@ -8,8 +8,8 @@ Mở `index.html` bằng trình duyệt hoặc phục vụ thư mục này qua m
 
 ## Cấu hình riêng tư
 
-Repository không chứa ID Google Sheet, tên các trang tính hoặc dữ liệu công việc. Các giá trị cấu hình và dữ liệu thực tế cần được cung cấp trong môi trường riêng; không đưa thông tin xác thực, dữ liệu cá nhân hoặc tài liệu nội bộ lên repository công khai.
+Dashboard đọc dữ liệu chỉ-đọc từ Google Sheet đã cấu hình. ID bảng tính và tên trang tính là công khai; sheet phải được chủ sở hữu cho phép truy cập công khai.
 
-`assets/js/config.js` hiện là cấu hình an toàn mặc định; bản công khai không bật đồng bộ Google Sheets. Dữ liệu có thể được nạp từ tệp Excel trong ứng dụng. Muốn bật đồng bộ, cần thiết kế cơ chế cấu hình riêng và kiểm soát quyền truy cập trước khi triển khai; không thêm ID bảng tính, tên trang tính hoặc giá trị riêng tư vào mã nguồn công khai.
+Ứng dụng tự đồng bộ ngay khi mở và lặp lại mỗi 30 giây; có thể bấm “Cập nhật từ Google Sheet” để đồng bộ thủ công. Vì đây là ứng dụng phía trình duyệt, mọi dữ liệu trong sheet công khai có thể được bất kỳ ai truy cập. Không dùng cách này cho dữ liệu cá nhân, nội bộ hoặc bí mật; hãy dùng backend có xác thực nếu cần giữ sheet riêng tư.
 
 `.gitignore` giúp bỏ qua các tệp cấu hình cục bộ, thông tin xác thực và tệp dữ liệu Excel/CSV. Đây không phải cơ chế xóa dữ liệu đã được commit hoặc thay thế việc rà soát trước khi phát hành.
