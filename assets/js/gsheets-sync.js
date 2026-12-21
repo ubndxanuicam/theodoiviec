@@ -1,7 +1,7 @@
 window.GSheetsSync = {
   async init() {
-    const { GSHEET_ID, SHEET_NAMES, AUTO_SYNC_MS } = window.APP_CONFIG;
-    if (!GSHEET_ID || !SHEET_NAMES.length) return;
+    const { GSHEET_ID, SHEETS, AUTO_SYNC_MS } = window.APP_CONFIG;
+    if (!GSHEET_ID || !SHEETS.length) return;
 
     const b = document.getElementById("gs");
     const msg = document.getElementById("msg");
@@ -17,7 +17,7 @@ window.GSheetsSync = {
       const script = document.createElement("script");
       const timeout = setTimeout(() => {
         cleanup();
-        reject(new Error(`Hết thời gian chờ sheet "${sheet}".`));
+        reject(new Error(`Hết thời gian chờ sheet "${sheet.label}".`));
       }, 15000);
 
       const cleanup = () => {
@@ -38,9 +38,9 @@ window.GSheetsSync = {
       script.referrerPolicy = "no-referrer";
       script.onerror = () => {
         cleanup();
-        reject(new Error(`Không thể đọc sheet "${sheet}".`));
+        reject(new Error(`Không thể đọc sheet "${sheet.label}".`));
       };
-      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(GSHEET_ID)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheet)}&_=${Date.now()}`;
+      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(GSHEET_ID)}/gviz/tq?tqx=out:json&gid=${encodeURIComponent(sheet.gid)}&_=${Date.now()}`;
       document.head.appendChild(script);
     });
 
@@ -53,10 +53,10 @@ window.GSheetsSync = {
         const t = value => window.Utils.t(value);
         const ds = value => window.Utils.ds(value);
 
-        for (const n of SHEET_NAMES) {
-          const response = await requestSheet(n);
+        for (const sheet of SHEETS) {
+          const response = await requestSheet(sheet);
           if (response.status !== "ok" || !response.table) {
-            throw new Error(`Google Sheets không trả dữ liệu hợp lệ cho sheet "${n}".`);
+            throw new Error(`Google Sheets không trả dữ liệu hợp lệ cho sheet "${sheet.label}".`);
           }
 
           const table = response.table;
@@ -83,7 +83,7 @@ window.GSheetsSync = {
             };
 
             rows.push([
-              n, Number(serial), t(values[1]), t(values[2]), t(values[3]) || "Chưa ghi",
+              sheet.label, Number(serial), t(values[1]), t(values[2]), t(values[3]) || "Chưa ghi",
               t(values[4]) || "Chưa ghi", t(values[5]) || "Chưa ghi", t(values[6]),
               formatDate(values[7]), t(values[8]), t(values[9]) || "Chưa cập nhật",
               productDateColumn < 0 ? "" : formatDate(values[productDateColumn])

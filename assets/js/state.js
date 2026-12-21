@@ -19,7 +19,7 @@ window.AppState = {
   },
 
   pick(leader) {
-    const names = [...window.APP_CONFIG.SHEET_NAMES];
+    const names = window.APP_CONFIG.SHEETS.map(sheet => sheet.label);
     this.ALL.forEach(r => { if (!names.includes(r[0])) names.push(r[0]); });
     this.sel = names.includes(leader) ? leader : "";
     const base = this.sel ? this.ALL.filter(r => r[0] === this.sel) : this.ALL;

@@ -9,7 +9,7 @@ window.Renderer = {
     const sheetSelect = document.getElementById("fs");
     const selectedSheet = window.AppState.tab;
     const sheets = [...new Set([
-      ...window.APP_CONFIG.SHEET_NAMES,
+      ...window.APP_CONFIG.SHEETS.map(sheet => sheet.label),
       ...window.AppState.ALL.map(r => r[0])
     ])].filter(Boolean);
     sheetSelect.innerHTML = `<option value="">Tất cả nguồn</option>` +
@@ -55,13 +55,13 @@ window.Renderer = {
 
     // 4. Bảng tổng hợp quá hạn
     const tot = [0, 0, 0, 0];
-    document.getElementById("od-tb").innerHTML = window.APP_CONFIG.SHEET_NAMES.map(n => {
-      const s2 = R.filter(r => r[0] === n).map(r => getOverdueStatus(r));
+    document.getElementById("od-tb").innerHTML = window.APP_CONFIG.SHEETS.map(sheet => {
+      const s2 = R.filter(r => r[0] === sheet.label).map(r => getOverdueStatus(r));
       const q = s2.filter(x => x === "q").length;
       const t = s2.filter(x => x === "t").length;
       const z = s2.filter(x => x === "rs").length;
       tot[1] += q; tot[2] += t; tot[3] += z;
-      return `<tr><td>${n}</td><td>${q + t}</td><td>${q}</td><td>${t}</td><td>${z}</td></tr>`;
+      return `<tr><td>${sheet.label}</td><td>${q + t}</td><td>${q}</td><td>${t}</td><td>${z}</td></tr>`;
     }).join("") + `<tr style="font-weight:700"><td>Tổng</td><td>${tot[1] + tot[2]}</td><td>${tot[1]}</td><td>${tot[2]}</td><td>${tot[3]}</td></tr>`;
 
     // 5. Quá hạn theo chuyên viên
