@@ -1,0 +1,146 @@
+window.Renderer = {
+  renderAll() {
+    window.AppState.updateToday();
+    const { R, td } = window.AppState;
+    const { esc, fm, pc } = window.Utils;
+    const { cnt, getOverdueStatus, isDone } = window.Analytics;
+    const sheetSelect = document.getElementById("fs");
+    const selectedSheet = window.AppState.tab;
+    const sheets = [...new Set([
+      ...window.APP_CONFIG.SHEET_NAMES,
+      ...window.AppState.ALL.map(r => r[0])
+    ])].filter(Boolean);
+    sheetSelect.innerHTML = `<option value="">Tất cả nguồn</option>` +
+      sheets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    sheetSelect.value = sheets.includes(selectedSheet) ? selectedSheet : "";
+    window.AppState.tab = sheetSelect.value;
+
+    // 1. KPIs
+    const hd = R.filter(r => r[8]);
+    const due = hd.filter(r => r[8] === td).length;
+    const od = hd.filter(r => r[8] < td).length;
+    const wk = hd.filter(r => { const d = window.AppState.dd(r[8]); return d >= 0 && d <= 7; }).length;
+    const no = R.length - hd.length;
+    document.getElementById("kpis").innerHTML = [
+      ["Tổng nhiệm vụ", R.length, ""],
+      ["Hạn hôm nay", due, "hot"],
+      ["Quá hạn", od, od ? "hot" : ""],
+      ["Hạn trong 7 ngày", wk, ""],
+      ["Chưa có hạn", no, ""],
+      ["Chưa cập nhật tình trạng", R.filter(r => r[10] === "Chưa cập nhật").length, ""]
+    ].map(k => `<div class="k ${k[2]}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("");
+
+    // 2. Timeline
+    const days = {};
+    hd.forEach(r => { days[r[8]] = (days[r[8]] || 0) + 1; });
+    const ks = Object.keys(days).sort();
+    const mx = Math.max(...Object.values(days), 1);
+    document.getElementById("tl").innerHTML = ks.map(k =>
+      `<div class="day${k === td ? " t" : ""}"><b>${days[k]}</b><i style="height:${days[k] / mx * 100}px"></i>${fm(k)}</div>`
+    ).join("");
+
+    // 3. Biểu đồ thanh ngang
+    const renderBars = (id, colIdx) => {
+      const c = cnt(R, colIdx);
+      const maxVal = c.length ? c[0][1] : 1;
+      document.getElementById(id).innerHTML = c.map(x =>
+        `<div class="row"><span>${esc(x[0])}</span><div><i style="width:${x[1] / maxVal * 100}%"></i></div><em>${x[1]}</em></div>`
+      ).join("");
+    };
+    renderBars("b-cv", 6);
+    renderBars("b-pb", 5);
+    renderBars("b-ld", 4);
+
+    // 4. Bảng tổng hợp quá hạn
+    const tot = [0, 0, 0, 0];
+    document.getElementById("od-tb").innerHTML = window.APP_CONFIG.SHEET_NAMES.map(n => {
+      const s2 = R.filter(r => r[0] === n).map(r => getOverdueStatus(r));
+      const q = s2.filter(x => x === "q").length;
+      const t = s2.filter(x => x === "t").length;
+      const z = s2.filter(x => x === "rs").length;
+      tot[1] += q; tot[2] += t; tot[3] += z;
+      return `<tr><td>${n}</td><td>${q + t}</td><td>${q}</td><td>${t}</td><td>${z}</td></tr>`;
+    }).join("") + `<tr style="font-weight:700"><td>Tổng</td><td>${tot[1] + tot[2]}</td><td>${tot[1]}</td><td>${tot[2]}</td><td>${tot[3]}</td></tr>`;
+
+    // 5. Quá hạn theo chuyên viên
+    const cvm = {};
+    R.forEach(r => {
+      const x = getOverdueStatus(r);
+      if (x === "q" || x === "t") {
+        (cvm[r[6]] = cvm[r[6]] || [0, 0])[x === "q" ? 0 : 1]++;
+      }
+    });
+    const cvl = Object.keys(cvm).sort((a, b) => (cvm[b][0] + cvm[b][1]) - (cvm[a][0] + cvm[a][1]));
+    document.getElementById("od-cv").innerHTML = cvl.length
+      ? cvl.map(k => `<tr data-cv="${esc(k)}" style="cursor:pointer"><td><u>${esc(k)}</u></td><td>${cvm[k][0] + cvm[k][1]}</td><td>${cvm[k][0]}</td><td>${cvm[k][1]}</td></tr>`).join("")
+      : `<tr><td colspan="4">Không có văn bản quá hạn</td></tr>`;
+    document.getElementById("od-note").textContent =
+      `Tính đến ngày ${window.Utils.formatFullDate(td)}. Cột “Cần rà soát hạn” là dòng ghi sai năm của hạn, chưa tính vào số quá hạn.`;
+
+    // 6. Tỷ lệ theo chuyên viên
+    document.getElementById("tl-cv").innerHTML = cnt(R, 6).map(x => {
+      const doneCount = R.filter(r => r[6] === x[0] && isDone(r)).length;
+      return `<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${pc(x[1], R.length)}</td><td>${doneCount}</td><td>${pc(doneCount, x[1])}</td></tr>`;
+    }).join("");
+
+    // 7. Select options & Cards phân loại
+    document.getElementById("fpb").innerHTML = `<option value="">Mọi phòng</option>` + cnt(R, 5).map(x => `<option>${esc(x[0])}</option>`).join("");
+    document.getElementById("fld").innerHTML = `<option value="">Lãnh đạo Văn phòng HĐND &amp; UBND</option>` + cnt(R, 4).map(x => `<option>${esc(x[0])}</option>`).join("");
+    document.getElementById("fcv").innerHTML = `<option value="">Chuyên viên Văn phòng HĐND &amp; UBND</option>` + cnt(R, 6).map(x => `<option>${esc(x[0])}</option>`).join("");
+
+    this.renderCards("pbs", 5, 6, "data-p");
+    this.renderCards("lds", 4, 5, "data-l");
+    this.drawTable();
+  },
+
+  renderCards(containerId, groupIdx, subIdx, dataAttr) {
+    const { R, td } = window.AppState;
+    const { esc } = window.Utils;
+    document.getElementById(containerId).innerHTML = window.Analytics.cnt(R, groupIdx).map(x => {
+      const s = R.filter(r => r[groupIdx] === x[0]);
+      const t = s.filter(r => r[8] === td).length;
+      const n = s.filter(r => !r[8]).length;
+      const m = {};
+      s.forEach(r => { m[r[subIdx]] = (m[r[subIdx]] || 0) + 1; });
+      const summary = Object.entries(m).map(e => `${esc(e[0])} (${e[1]})`).join(", ");
+      return `<button class="pc" ${dataAttr}="${esc(x[0])}"><b>${esc(x[0])}</b><strong>${x[1]} nhiệm vụ</strong><span>Hạn hôm nay: ${t}</span><span>Chưa có hạn: ${n}</span><small>${summary}</small></button>`;
+    }).join("");
+  },
+
+  drawTable() {
+    const { R, td, tab } = window.AppState;
+    const { esc, fm } = window.Utils;
+    const q = document.getElementById("q").value.toLowerCase();
+    const c = document.getElementById("fcv").value;
+    const p = document.getElementById("fpb").value;
+    const l = document.getElementById("fld").value;
+    const h = document.getElementById("fh").value;
+
+    const L = R.filter(r => {
+      const d = window.AppState.dd(r[8]);
+      return (!tab || r[0] === tab)
+        && (!q || (r[2] + r[3]).toLowerCase().includes(q))
+        && (!c || r[6] === c)
+        && (!p || r[5] === p)
+        && (!l || r[4] === l)
+        && (!h
+          || (h === "td" && r[8] === td)
+          || (h === "wk" && d !== null && d >= 0 && d <= 7)
+          || (h === "no" && !r[8])
+          || (h === "od" && ["q", "t"].includes(window.Analytics.getOverdueStatus(r))));
+    });
+
+    window.AppState.LX = L;
+    document.getElementById("tb").innerHTML = L.map(r => {
+      const u = r[8] && r[8] <= td;
+      return `<tr>
+        <td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[6])}</td>
+        <td><span class="tag${u ? " u" : ""}">${fm(r[8])}</span></td>
+        <td>${window.Analytics.getDeadlineBadge(r)}</td>
+        <td><span class="tag">${esc(r[10])}</span></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="7">Không có nhiệm vụ khớp bộ lọc. Hãy xóa bớt điều kiện lọc.</td></tr>`;
+
+    document.getElementById("cnt").textContent = `Hiển thị ${L.length} / ${R.length} nhiệm vụ`;
+  }
+};
