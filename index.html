@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard theo dõi văn bản giao việc</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <main>
+    <h1>Theo dõi văn bản giao việc</h1>
+    <p class="sub" id="src" style="margin-bottom:12px">
+      Văn phòng HĐND và UBND xã Núi Cấm · Dữ liệu công việc nội bộ
+    </p>
+
+    <div class="bar">
+      <label class="up">Cập nhật từ file Excel<input type="file" id="fl" accept=".xlsx,.xls"></label>
+      <button type="button" class="up" id="gs" style="border:0;font:inherit;font-weight:500;margin-left:8px" hidden>Cập nhật từ Google Sheet</button>
+      <button type="button" class="up" id="xl" style="border:0;font:inherit;font-weight:500;margin-left:8px" hidden>Xuất Excel</button>
+      <span id="msg" role="status"></span>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="panel">
+      <h2>Nhiệm vụ theo hạn hoàn thành</h2>
+      <div class="tl" id="tl"></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel"><h2>Theo chuyên viên xử lý</h2><div id="b-cv"></div></section>
+      <section class="panel"><h2>Theo phòng chủ trì</h2><div id="b-pb"></div></section>
+      <section class="panel"><h2>Theo lãnh đạo chỉ đạo</h2><div id="b-ld"></div></section>
+    </div>
+
+    <section class="panel">
+      <h2>Tổng hợp văn bản quá hạn</h2>
+      <div class="tw">
+        <table style="min-width:420px">
+          <thead>
+            <tr>
+              <th>Người theo dõi</th><th>Văn bản quá hạn</th><th>Chưa hoàn thành</th><th>Hoàn thành sau hạn</th><th>Cần rà soát hạn</th>
+            </tr>
+          </thead>
+          <tbody id="od-tb"></tbody>
+        </table>
+      </div>
+      <h3 style="font-size:14px;margin:16px 0 6px">
+        Quá hạn theo chuyên viên <span style="font-weight:400;opacity:.7">(bấm vào tên để lọc danh sách)</span>
+      </h3>
+      <div class="tw">
+        <table style="min-width:420px">
+          <thead>
+            <tr><th>Chuyên viên</th><th>Quá hạn</th><th>Chưa hoàn thành</th><th>Hoàn thành sau hạn</th></tr>
+          </thead>
+          <tbody id="od-cv"></tbody>
+        </table>
+      </div>
+      <p id="od-note" style="margin:8px 0 0;font-size:13px;opacity:.8"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Tỷ lệ theo chuyên viên</h2>
+      <div class="tw">
+        <table style="min-width:420px">
+          <thead>
+            <tr><th>Chuyên viên</th><th>Số nhiệm vụ</th><th>Tỷ lệ được giao</th><th>Đã xử lý</th><th>Tỷ lệ hoàn thành</th></tr>
+          </thead>
+          <tbody id="tl-cv"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel"><h2>Phân loại theo phòng chuyên môn</h2><div class="pbs" id="pbs"></div></section>
+    <section class="panel"><h2>Phân loại theo lãnh đạo phụ trách</h2><div class="pbs" id="lds"></div></section>
+
+    <section class="panel" id="ds">
+      <h2>Danh sách nhiệm vụ</h2>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Tìm theo nội dung hoặc số văn bản" aria-label="Tìm kiếm">
+        <select id="fs" aria-label="Lọc theo Sheet">
+          <option value="">Tất cả nguồn</option>
+        </select>
+        <select id="fcv" aria-label="Chuyên viên"></select>
+        <select id="fpb" aria-label="Phòng chuyên môn"></select>
+        <select id="fld" aria-label="Lãnh đạo"></select>
+        <select id="fh" aria-label="Hạn">
+          <option value="">Mọi hạn</option>
+          <option value="td">Hạn hôm nay</option>
+          <option value="wk">Trong 7 ngày</option>
+          <option value="no">Chưa có hạn</option>
+          <option value="od">Quá hạn</option>
+        </select>
+      </div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>STT</th><th>Văn bản</th><th>Nội dung</th><th>Chuyên viên</th><th>Hạn</th><th>Đánh giá hạn</th><th>Tình trạng</th></tr>
+          </thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <p class="sub" id="cnt" style="margin:10px 0 0"></p>
+    </section>
+  </main>
+
+  <!-- Thư viện bên ngoài -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Modules hệ thống theo đúng thứ tự phụ thuộc -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/data/default-data.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/analytics.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/excel-io.js"></script>
+  <script src="assets/js/gsheets-sync.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
