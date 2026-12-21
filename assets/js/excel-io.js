@@ -40,22 +40,19 @@ window.ExcelIO = {
     };
   },
 
-  async initExport() {
+  initExport() {
     const bx = document.getElementById("xl");
     const m2 = document.getElementById("msg");
-    let dl = null;
-    try { dl = window.claude && await window.claude.use("downloads"); } catch {}
-    if (!dl) return;
     bx.hidden = false;
 
-    bx.onclick = async () => {
+    bx.onclick = () => {
       try {
         const cs = document.getElementById("fcv").value;
-        const { R, td } = window.AppState;
+        const { LX, td } = window.AppState;
         const { EXPORT_HEADERS, EXPORT_WIDTHS } = window.APP_CONFIG;
-        const od = R.filter(r => {
+        const od = LX.filter(r => {
           const x = window.Analytics.getOverdueStatus(r);
-          return (x === "q" || x === "t") && (!cs || r[6] === cs);
+          return x === "q" || x === "t";
         }).map(r => {
           const d = window.Analytics.getProductDate(r) || td;
           const delay = Math.round((Date.parse(d) - Date.parse(r[8])) / 864e5);
@@ -74,13 +71,20 @@ window.ExcelIO = {
         const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
 
         const safeName = cs ? cs.normalize("NFD").replace(/[\u0300-\u036fđĐ]/g, c => c === "đ" ? "d" : c === "Đ" ? "D" : "").replace(/\s+/g, "_") + "_" : "";
-        await dl.save({
-          filename: `Van_ban_qua_han_${safeName}${td}.xlsx`,
-          data: new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
-        });
+        const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Van_ban_qua_han_${safeName}${td}.xlsx`;
+        link.hidden = true;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         m2.textContent = `Đã xuất ${od.length} nhiệm vụ quá hạn${cs ? " của " + cs : ""}.`;
-      } catch (e) {
-        m2.textContent = e && e.code === "declined" ? "Đã hủy lưu file." : "Chưa xuất được file Excel.";
+      } catch (error) {
+        console.error("Excel export failed.", error);
+        m2.textContent = `Chưa xuất được file Excel: ${error.message}`;
       }
     };
   }
