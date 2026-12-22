@@ -84,7 +84,8 @@ window.Renderer = {
       else if (status === "rs") counts[2]++;
     });
     const deptRows = [...overdueByDept.entries()].sort((a, b) =>
-      (b[1][0] + b[1][1]) - (a[1][0] + a[1][1])
+      (a[0] === "Chưa ghi" ? 1 : 0) - (b[0] === "Chưa ghi" ? 1 : 0)
+        || (b[1][0] + b[1][1]) - (a[1][0] + a[1][1])
         || a[0].localeCompare(b[0], "vi")
     );
     const deptTotals = deptRows.reduce((totals, entry) => {
