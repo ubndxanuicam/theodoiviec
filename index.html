@@ -108,7 +108,7 @@
             <input id="q" type="search" placeholder="Tìm văn bản, nội dung, sản phẩm..." aria-label="Tìm kiếm nhiệm vụ">
           </label>
           <select id="fs" aria-label="Lọc theo lãnh đạo UBND xã">
-            <option value="">Tất cả lãnh đạo</option>
+            <option value="">Lãnh đạo UBND xã</option>
           </select>
           <select id="fcv" aria-label="Lọc theo chuyên viên"></select>
           <select id="fpb" aria-label="Lọc theo phòng chuyên môn"></select>
@@ -120,12 +120,9 @@
             <option value="no">Chưa có hạn</option>
             <option value="od">Quá hạn</option>
           </select>
-          <select id="ftt" aria-label="Lọc theo tình trạng">
-            <option value="">Mọi tình trạng</option>
-            <option value="missing">Chưa cập nhật tình trạng</option>
-          </select>
           <button type="button" class="button button-quiet" id="clear-filters">Xóa bộ lọc</button>
         </div>
+        <input id="ftt" type="hidden">
         <div class="table-toolbar">
           <p id="cnt" aria-live="polite">Đang tải danh sách...</p>
           <label class="page-size-control">Hiển thị
@@ -255,9 +252,9 @@
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/state.js?v=20261221-gid624982172"></script>
   <script src="assets/js/analytics.js"></script>
-  <script src="assets/js/render.js?v=20261222-overdue-departments"></script>
+  <script src="assets/js/render.js?v=20261222-leader-filter-label"></script>
   <script src="assets/js/excel-io.js?v=20261222-brand"></script>
   <script src="assets/js/gsheets-sync.js?v=20261222-brand"></script>
-  <script src="assets/js/app.js?v=20261222-overdue-departments"></script>
+  <script src="assets/js/app.js?v=20261222-tasks-no-status-filter"></script>
 </body>
 </html>

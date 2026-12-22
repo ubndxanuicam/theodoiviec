@@ -16,7 +16,7 @@ window.Renderer = {
       ...window.APP_CONFIG.SHEETS.map(sheet => sheet.label),
       ...window.AppState.ALL.map(r => r[0])
     ])].filter(Boolean);
-    sheetSelect.innerHTML = `<option value="">Tất cả lãnh đạo</option>` +
+    sheetSelect.innerHTML = `<option value="">Lãnh đạo UBND xã</option>` +
       sheets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
     sheetSelect.value = sheets.includes(selectedSheet) ? selectedSheet : "";
     window.AppState.tab = sheetSelect.value;

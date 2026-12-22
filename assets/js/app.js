@@ -58,7 +58,7 @@
     window.Renderer.page = 1;
     window.Renderer.drawTable();
   });
-  ["fs", "fcv", "fpb", "fld", "fh", "ftt"].forEach(id => {
+  ["fs", "fcv", "fpb", "fld", "fh"].forEach(id => {
     document.getElementById(id).addEventListener("change", () => {
       if (id === "fs") window.AppState.tab = document.getElementById("fs").value;
       window.Renderer.page = 1;
