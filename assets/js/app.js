@@ -135,6 +135,18 @@
     document.getElementById("tab-tasks").focus();
   });
 
+  document.getElementById("od-dept").addEventListener("click", event => {
+    const button = event.target.closest("[data-filter-dept]");
+    if (!button) return;
+    resetFilters();
+    document.getElementById("fpb").value = button.dataset.filterDept;
+    document.getElementById("fh").value = "od";
+    window.Renderer.page = 1;
+    window.Renderer.drawTable();
+    setView("tasks");
+    document.getElementById("tab-tasks").focus();
+  });
+
   document.getElementById("pbs").addEventListener("click", event => {
     const card = event.target.closest(".pc");
     if (!card) return;

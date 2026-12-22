@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/variables.css?v=20261222-brand">
   <link rel="stylesheet" href="assets/css/base.css?v=20261222-brand">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261222-brand">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261222-overdue-departments">
 </head>
 <body>
   <main>
@@ -44,14 +44,14 @@
       <button type="button" class="nav-tab is-active" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-view="overview">
         Tổng quan
       </button>
-      <button type="button" class="nav-tab" id="tab-tasks" role="tab" aria-selected="false" aria-controls="ds" data-view="tasks" tabindex="-1">
-        Nhiệm vụ <span class="nav-count" id="nav-task-count">0</span>
-      </button>
       <button type="button" class="nav-tab" id="tab-overdue" role="tab" aria-selected="false" aria-controls="panel-overdue" data-view="overdue" tabindex="-1">
         Quá hạn <span class="nav-count nav-count-alert" id="nav-overdue-count">0</span>
       </button>
+      <button type="button" class="nav-tab" id="tab-tasks" role="tab" aria-selected="false" aria-controls="ds" data-view="tasks" tabindex="-1">
+        Nhiệm vụ chuyên viên được giao <span class="nav-count" id="nav-task-count">0</span>
+      </button>
       <button type="button" class="nav-tab" id="tab-assignment" role="tab" aria-selected="false" aria-controls="panel-assignment" data-view="assignment" tabindex="-1">
-        Phân công &amp; hiệu suất
+        Kết quả xử lý văn bản của chuyên viên
       </button>
       <span class="sync-note">Tự đồng bộ mỗi 30 giây</span>
     </nav>
@@ -95,7 +95,7 @@
     <section class="view-panel" id="ds" role="tabpanel" aria-labelledby="tab-tasks" tabindex="0" hidden>
       <div class="section-heading">
         <div>
-          <p class="section-kicker">TRA CỨU &amp; THEO DÕI</p>
+          <p class="section-kicker">NHIỆM VỤ CHUYÊN VIÊN ĐƯỢC GIAO</p>
           <h2>Danh sách nhiệm vụ</h2>
         </div>
         <p class="section-help" id="task-summary">Tìm kiếm, lọc và sắp xếp nhiệm vụ.</p>
@@ -169,7 +169,7 @@
           <p class="section-kicker">CẦN QUAN TÂM</p>
           <h2>Theo dõi văn bản quá hạn</h2>
         </div>
-        <p class="section-help">Chọn tên chuyên viên để mở danh sách nhiệm vụ quá hạn.</p>
+        <p class="section-help">Chọn tên phòng/ngành hoặc chuyên viên để tra cứu văn bản quá hạn.</p>
       </div>
       <section class="panel">
         <h2>Tổng hợp theo lãnh đạo UBND xã</h2>
@@ -181,6 +181,20 @@
               </tr>
             </thead>
             <tbody id="od-tb"></tbody>
+          </table>
+        </div>
+        <div class="panel-heading subheading">
+          <div>
+            <h2>Số văn bản quá hạn theo Phòng, Ngành</h2>
+            <p>Chọn tên phòng/ngành để mở danh sách văn bản quá hạn tương ứng</p>
+          </div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr><th>Phòng, Ngành</th><th>Văn bản quá hạn</th><th>Chưa hoàn thành</th><th>Hoàn thành sau hạn</th><th>Cần rà soát hạn</th></tr>
+            </thead>
+            <tbody id="od-dept"></tbody>
           </table>
         </div>
         <div class="panel-heading subheading">
@@ -241,9 +255,9 @@
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/state.js?v=20261221-gid624982172"></script>
   <script src="assets/js/analytics.js"></script>
-  <script src="assets/js/render.js?v=20261222-brand"></script>
+  <script src="assets/js/render.js?v=20261222-overdue-departments"></script>
   <script src="assets/js/excel-io.js?v=20261222-brand"></script>
   <script src="assets/js/gsheets-sync.js?v=20261222-brand"></script>
-  <script src="assets/js/app.js?v=20261222-brand"></script>
+  <script src="assets/js/app.js?v=20261222-overdue-departments"></script>
 </body>
 </html>

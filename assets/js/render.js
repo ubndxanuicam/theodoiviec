@@ -73,6 +73,28 @@ window.Renderer = {
       return `<tr><td>${esc(sheet.label)}</td><td>${q + t}</td><td>${q}</td><td>${t}</td><td>${z}</td></tr>`;
     }).join("") + `<tr style="font-weight:700"><td>Tổng</td><td>${tot[1] + tot[2]}</td><td>${tot[1]}</td><td>${tot[2]}</td><td>${tot[3]}</td></tr>`;
 
+    const overdueByDept = new Map();
+    R.forEach(r => {
+      const dept = r[5] || "Chưa ghi";
+      const status = getOverdueStatus(r);
+      if (!overdueByDept.has(dept)) overdueByDept.set(dept, [0, 0, 0]);
+      const counts = overdueByDept.get(dept);
+      if (status === "q") counts[0]++;
+      else if (status === "t") counts[1]++;
+      else if (status === "rs") counts[2]++;
+    });
+    const deptRows = [...overdueByDept.entries()].sort((a, b) =>
+      (b[1][0] + b[1][1]) - (a[1][0] + a[1][1])
+        || a[0].localeCompare(b[0], "vi")
+    );
+    const deptTotals = deptRows.reduce((totals, entry) => {
+      entry[1].forEach((value, index) => { totals[index] += value; });
+      return totals;
+    }, [0, 0, 0]);
+    document.getElementById("od-dept").innerHTML = deptRows.map(([dept, counts]) =>
+      `<tr><td><button type="button" class="table-link" data-filter-dept="${esc(dept)}">${esc(dept)}</button></td><td>${counts[0] + counts[1]}</td><td>${counts[0]}</td><td>${counts[1]}</td><td>${counts[2]}</td></tr>`
+    ).join("") + `<tr class="total-row"><td>Tổng</td><td>${deptTotals[0] + deptTotals[1]}</td><td>${deptTotals[0]}</td><td>${deptTotals[1]}</td><td>${deptTotals[2]}</td></tr>`;
+
     // 5. Quá hạn theo chuyên viên
     const cvm = {};
     R.forEach(r => {

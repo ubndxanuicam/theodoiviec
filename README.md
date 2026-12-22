@@ -9,8 +9,9 @@ Mở `index.html` bằng trình duyệt hoặc phục vụ thư mục này qua m
 ## Tính năng
 
 - Sử dụng biểu trưng UBND xã Núi Cấm cho logo và favicon, với bảng màu theo nhận diện của biểu trưng.
-- Chia dashboard thành Tổng quan, Nhiệm vụ, Quá hạn và Phân công & hiệu suất.
+- Chia dashboard thành Tổng quan, Quá hạn, Nhiệm vụ chuyên viên được giao và Kết quả xử lý văn bản của chuyên viên.
 - Chọn thẻ chỉ số để mở nhanh danh sách tương ứng; tìm kiếm, lọc và sắp xếp nhiệm vụ.
+- Tổng hợp văn bản quá hạn theo lãnh đạo, phòng/ngành và chuyên viên; chọn phòng/ngành hoặc chuyên viên để tra cứu chi tiết.
 - Danh sách chia trang để dễ theo dõi; có thể xuất Excel theo bộ lọc hiện tại.
 - Có giao diện sáng/tối và tự đồng bộ Google Sheets mỗi 30 giây.
 
