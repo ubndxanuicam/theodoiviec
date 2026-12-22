@@ -3,6 +3,29 @@
   window.AppState.pick("");
   window.Renderer.renderAll();
 
+  // Theo dõi mục đang xem để đồng bộ trạng thái trên thanh điều hướng
+  const navLinks = [...document.querySelectorAll(".main-nav a[href^='#']")];
+  const navSections = navLinks
+    .map(link => document.getElementById(link.getAttribute("href").slice(1)))
+    .filter(Boolean);
+  if ("IntersectionObserver" in window) {
+    const updateActiveNav = () => {
+      const activationPoint = window.innerHeight * 0.3;
+      let activeSection = navSections[0];
+      navSections.forEach(section => {
+        if (section.getBoundingClientRect().top <= activationPoint) activeSection = section;
+      });
+      navLinks.forEach(link => {
+        const active = link.getAttribute("href") === `#${activeSection.id}`;
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    const navObserver = new IntersectionObserver(updateActiveNav, { rootMargin: "-15% 0px -70% 0px" });
+    navSections.forEach(section => navObserver.observe(section));
+    updateActiveNav();
+  }
+
   // Gắn sự kiện bộ lọc
   ["q", "fcv", "fpb", "fld", "fh"].forEach(id => {
     document.getElementById(id).addEventListener("input", () => window.Renderer.drawTable());

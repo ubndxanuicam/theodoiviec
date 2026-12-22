@@ -9,7 +9,7 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261221-responsive">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261222-dashboard-nav">
 </head>
 <body>
   <main>
@@ -25,20 +25,31 @@
     </div>
     <p class="sync-note">Tự đồng bộ mỗi 30 giây khi dashboard đang mở.</p>
 
+    <nav class="main-nav" aria-label="Điều hướng dashboard">
+      <a href="#kpis" aria-current="location">Tổng quan</a>
+      <a href="#tiendo">Tiến độ</a>
+      <a href="#phancong">Phân công</a>
+      <a href="#quahan">Quá hạn</a>
+      <a href="#hieusuat">Hiệu suất</a>
+      <a href="#phongban">Phòng ban</a>
+      <a href="#lanhdao">Lãnh đạo</a>
+      <a href="#ds">Danh sách nhiệm vụ</a>
+    </nav>
+
     <div class="kpis" id="kpis"></div>
 
-    <section class="panel">
+    <section class="panel" id="tiendo">
       <h2>Nhiệm vụ theo hạn hoàn thành</h2>
       <div class="tl" id="tl"></div>
     </section>
 
-    <div class="grid">
+    <div class="grid" id="phancong">
       <section class="panel"><h2>Theo chuyên viên xử lý</h2><div id="b-cv"></div></section>
       <section class="panel"><h2>Theo phòng chủ trì</h2><div id="b-pb"></div></section>
       <section class="panel"><h2>Theo lãnh đạo chỉ đạo</h2><div id="b-ld"></div></section>
     </div>
 
-    <section class="panel">
+    <section class="panel" id="quahan">
       <h2>Tổng hợp văn bản quá hạn</h2>
       <div class="tw">
         <table style="min-width:420px">
@@ -62,7 +73,7 @@
       <p id="od-note" style="margin:8px 0 0;font-size:13px;opacity:.8"></p>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="hieusuat">
       <h2>Tỷ lệ theo chuyên viên</h2>
       <div class="tw">
         <table style="min-width:420px">
@@ -74,8 +85,8 @@
       </div>
     </section>
 
-    <section class="panel"><h2>Phân loại theo phòng chuyên môn</h2><div class="pbs" id="pbs"></div></section>
-    <section class="panel"><h2>Phân loại theo lãnh đạo phụ trách</h2><div class="pbs" id="lds"></div></section>
+    <section class="panel" id="phongban"><h2>Phân loại theo phòng chuyên môn</h2><div class="pbs" id="pbs"></div></section>
+    <section class="panel" id="lanhdao"><h2>Phân loại theo lãnh đạo phụ trách</h2><div class="pbs" id="lds"></div></section>
 
     <section class="panel" id="ds">
       <h2>Danh sách nhiệm vụ</h2>
@@ -119,6 +130,6 @@
   <script src="assets/js/render.js?v=20261222-product-result"></script>
   <script src="assets/js/excel-io.js?v=20261222-export-stt-ascending"></script>
   <script src="assets/js/gsheets-sync.js?v=20261221-gid624982172"></script>
-  <script src="assets/js/app.js?v=20261221-no-excel-upload"></script>
+  <script src="assets/js/app.js?v=20261222-dashboard-nav"></script>
 </body>
 </html>
