@@ -139,7 +139,7 @@ window.Renderer = {
     const unnamedDepts = deptOptions.filter(x => x[0] === "Chưa ghi");
     document.getElementById("fpb").innerHTML = `<option value="">Mọi phòng</option>` +
       [...orderedDepts, ...otherDepts, ...unnamedDepts].map(x => `<option>${esc(x[0])}</option>`).join("");
-    document.getElementById("fld").innerHTML = `<option value="">Mọi lãnh đạo</option>` + cnt(R, 4).map(x => `<option>${esc(x[0])}</option>`).join("");
+    document.getElementById("fld").innerHTML = `<option value="">Lãnh đạo Văn phòng HĐND và UBND</option>` + cnt(R, 4).map(x => `<option>${esc(x[0])}</option>`).join("");
     const cvOptions = cnt(R, 6);
     const namedCvOptions = cvOptions.filter(x => x[0] !== "Chưa ghi");
     const unnamedCvOptions = cvOptions.filter(x => x[0] === "Chưa ghi");
