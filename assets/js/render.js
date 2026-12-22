@@ -31,7 +31,7 @@ window.Renderer = {
     document.getElementById("nav-overdue-count").textContent = od;
     document.getElementById("kpis").innerHTML = [
       ["Tổng nhiệm vụ", R.length, "", "all"],
-      ["Hạn hôm nay", due, "hot", "td"],
+      ["Hạn hôm nay", due, "today", "td"],
       ["Quá hạn", od, od ? "hot" : "", "od"],
       ["Hạn trong 7 ngày", wk, "", "wk"],
       ["Chưa có hạn", no, "", "no"],

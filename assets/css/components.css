@@ -9,17 +9,21 @@
   box-shadow: var(--shadow);
 }
 .brand-mark {
-  display: grid;
-  flex: 0 0 52px;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--red);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  display: block;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(21 59 102 / 12%);
+}
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .brand-copy { min-width: 0; }
 .eyebrow, .section-kicker {
@@ -195,6 +199,8 @@
 .k span { color: var(--mut); font-size: 11px; }
 .k.hot { border-left-color: var(--ac); }
 .k.hot b { color: var(--ac); }
+.k.today { border-left-color: var(--gold); }
+.k.today b { color: color-mix(in srgb, var(--gold) 68%, var(--ink)); }
 
 .panel {
   min-width: 0;
@@ -222,7 +228,7 @@
 .tl { display: flex; align-items: flex-end; gap: 6px; height: 145px; overflow-x: auto; padding: 8px 0 2px; }
 .day { display: flex; flex: 1 0 42px; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; color: var(--mut); font-size: 10px; }
 .day i { display: block; width: min(100%, 28px); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--bar); }
-.day.t i { background: var(--ac); }
+.day.t i { background: var(--good); }
 .day b { margin-bottom: 3px; color: var(--ink); font-size: 11px; }
 .row { display: grid; grid-template-columns: minmax(90px, 42%) 1fr 32px; align-items: center; gap: 8px; margin: 9px 0; font-size: 11px; }
 .row > span { overflow-wrap: anywhere; }
@@ -326,7 +332,7 @@ th[aria-sort="descending"] .sort-button::after { color: var(--bar); content: "â†
 
 @media (max-width: 760px) {
   .app-header { align-items: flex-start; flex-wrap: wrap; padding: 16px; }
-  .brand-mark { flex-basis: 44px; width: 44px; height: 44px; border-radius: 12px; }
+  .brand-mark { flex-basis: 48px; width: 48px; height: 48px; }
   .brand-copy { flex: 1; }
   .header-actions { width: 100%; justify-content: flex-start; margin: 0; }
   .sync-state { flex: 1 1 100%; max-width: 100%; margin: 0 0 2px; }
