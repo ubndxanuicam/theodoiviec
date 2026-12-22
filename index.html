@@ -4,132 +4,242 @@
   <meta charset="utf-8">
   <title>Dashboard theo dõi văn bản giao việc</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
-  
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="assets/css/variables.css">
-  <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261222-dashboard-nav">
+  <meta name="theme-color" content="#153b66">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css?v=20261222-professional-dashboard">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261222-professional-dashboard">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261222-professional-dashboard">
 </head>
 <body>
   <main>
-    <h1>Theo dõi văn bản giao việc</h1>
-    <p class="sub" id="src" style="margin-bottom:12px">
-      Đang kết nối nguồn Google Sheets công khai...
-    </p>
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">NC</div>
+      <div class="brand-copy">
+        <p class="eyebrow">UBND XÃ NÚI CẤM</p>
+        <h1>Theo dõi văn bản giao việc</h1>
+        <p class="source-note" id="src">Đang kết nối nguồn Google Sheets công khai...</p>
+      </div>
+      <div class="header-actions">
+        <span class="sync-state" id="sync-state" data-state="loading">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="msg" role="status" aria-live="polite">Đang tải dữ liệu...</span>
+        </span>
+        <button type="button" class="button button-secondary" id="gs" hidden>
+          <span aria-hidden="true">↻</span> Cập nhật
+        </button>
+        <button type="button" class="button button-primary" id="xl" hidden>
+          <span aria-hidden="true">↓</span> Xuất Excel
+        </button>
+        <button type="button" class="theme-button" id="theme-toggle" aria-label="Bật giao diện tối" title="Bật giao diện tối" aria-pressed="false">
+          <span aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </header>
 
-    <div class="bar">
-      <button type="button" class="up" id="gs" style="border:0;font:inherit;font-weight:500;margin-left:8px" hidden>Cập nhật từ Google Sheet</button>
-      <button type="button" class="up" id="xl" style="border:0;font:inherit;font-weight:500;margin-left:8px" hidden>Xuất Excel</button>
-      <span id="msg" role="status"></span>
-    </div>
-    <p class="sync-note">Tự đồng bộ mỗi 30 giây khi dashboard đang mở.</p>
-
-    <nav class="main-nav" aria-label="Điều hướng dashboard">
-      <a href="#kpis" aria-current="location">Tổng quan</a>
-      <a href="#tiendo">Tiến độ</a>
-      <a href="#phancong">Phân công</a>
-      <a href="#quahan">Quá hạn</a>
-      <a href="#hieusuat">Hiệu suất</a>
-      <a href="#phongban">Phòng ban</a>
-      <a href="#lanhdao">Lãnh đạo</a>
-      <a href="#ds">Danh sách nhiệm vụ</a>
+    <nav class="main-nav" role="tablist" aria-label="Các khu vực dashboard">
+      <button type="button" class="nav-tab is-active" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-view="overview">
+        Tổng quan
+      </button>
+      <button type="button" class="nav-tab" id="tab-tasks" role="tab" aria-selected="false" aria-controls="ds" data-view="tasks" tabindex="-1">
+        Nhiệm vụ <span class="nav-count" id="nav-task-count">0</span>
+      </button>
+      <button type="button" class="nav-tab" id="tab-overdue" role="tab" aria-selected="false" aria-controls="panel-overdue" data-view="overdue" tabindex="-1">
+        Quá hạn <span class="nav-count nav-count-alert" id="nav-overdue-count">0</span>
+      </button>
+      <button type="button" class="nav-tab" id="tab-assignment" role="tab" aria-selected="false" aria-controls="panel-assignment" data-view="assignment" tabindex="-1">
+        Phân công &amp; hiệu suất
+      </button>
+      <span class="sync-note">Tự đồng bộ mỗi 30 giây</span>
     </nav>
 
-    <div class="kpis" id="kpis"></div>
-
-    <section class="panel" id="tiendo">
-      <h2>Nhiệm vụ theo hạn hoàn thành</h2>
-      <div class="tl" id="tl"></div>
-    </section>
-
-    <div class="grid" id="phancong">
-      <section class="panel"><h2>Theo chuyên viên xử lý</h2><div id="b-cv"></div></section>
-      <section class="panel"><h2>Theo phòng chủ trì</h2><div id="b-pb"></div></section>
-      <section class="panel"><h2>Theo lãnh đạo chỉ đạo</h2><div id="b-ld"></div></section>
-    </div>
-
-    <section class="panel" id="quahan">
-      <h2>Tổng hợp văn bản quá hạn</h2>
-      <div class="tw">
-        <table style="min-width:420px">
-          <thead>
-            <tr>
-              <th>Lãnh đạo UBND xã</th><th>Văn bản quá hạn</th><th>Chưa hoàn thành</th><th>Hoàn thành sau hạn</th><th>Cần rà soát hạn</th>
-            </tr>
-          </thead>
-          <tbody id="od-tb"></tbody>
-        </table>
+    <section class="view-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">TÌNH HÌNH THỰC HIỆN</p>
+          <h2>Tổng quan công việc</h2>
+        </div>
+        <p class="section-help">Chọn một chỉ số để xem nhanh danh sách nhiệm vụ tương ứng.</p>
       </div>
-      <h3 style="font-size:14px;margin:16px 0 6px">Quá hạn theo Chuyên viên xử lý</h3>
-      <div class="tw">
-        <table style="min-width:420px">
-          <thead>
-            <tr><th>Chuyên viên</th><th>Quá hạn</th><th>Chưa hoàn thành</th><th>Hoàn thành sau hạn</th></tr>
-          </thead>
-          <tbody id="od-cv"></tbody>
-        </table>
-      </div>
-      <p id="od-note" style="margin:8px 0 0;font-size:13px;opacity:.8"></p>
-    </section>
+      <div class="kpis" id="kpis"></div>
 
-    <section class="panel" id="hieusuat">
-      <h2>Tỷ lệ theo chuyên viên</h2>
-      <div class="tw">
-        <table style="min-width:420px">
-          <thead>
-            <tr><th>Chuyên viên</th><th>Số nhiệm vụ</th><th>Tỷ lệ được giao</th><th>Đã xử lý</th><th>Tỷ lệ hoàn thành</th></tr>
-          </thead>
-          <tbody id="tl-cv"></tbody>
-        </table>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Nhiệm vụ theo hạn hoàn thành</h2>
+            <p>Số nhiệm vụ đến hạn theo từng ngày</p>
+          </div>
+        </div>
+        <div class="tl" id="tl"></div>
+      </section>
+
+      <div class="grid overview-grid">
+        <section class="panel">
+          <h2>Theo chuyên viên xử lý</h2>
+          <div id="b-cv"></div>
+        </section>
+        <section class="panel">
+          <h2>Theo phòng chủ trì</h2>
+          <div id="b-pb"></div>
+        </section>
+        <section class="panel">
+          <h2>Theo lãnh đạo chỉ đạo</h2>
+          <div id="b-ld"></div>
+        </section>
       </div>
     </section>
 
-    <section class="panel" id="phongban"><h2>Phân loại theo phòng chuyên môn</h2><div class="pbs" id="pbs"></div></section>
-    <section class="panel" id="lanhdao"><h2>Phân loại theo lãnh đạo phụ trách</h2><div class="pbs" id="lds"></div></section>
+    <section class="view-panel" id="ds" role="tabpanel" aria-labelledby="tab-tasks" tabindex="0" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">TRA CỨU &amp; THEO DÕI</p>
+          <h2>Danh sách nhiệm vụ</h2>
+        </div>
+        <p class="section-help" id="task-summary">Tìm kiếm, lọc và sắp xếp nhiệm vụ.</p>
+      </div>
+      <section class="panel">
+        <div class="tools" aria-label="Bộ lọc nhiệm vụ">
+          <label class="search-field">
+            <span class="sr-only">Tìm kiếm nhiệm vụ</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="q" type="search" placeholder="Tìm văn bản, nội dung, sản phẩm..." aria-label="Tìm kiếm nhiệm vụ">
+          </label>
+          <select id="fs" aria-label="Lọc theo lãnh đạo UBND xã">
+            <option value="">Tất cả lãnh đạo</option>
+          </select>
+          <select id="fcv" aria-label="Lọc theo chuyên viên"></select>
+          <select id="fpb" aria-label="Lọc theo phòng chuyên môn"></select>
+          <select id="fld" aria-label="Lọc theo lãnh đạo phụ trách"></select>
+          <select id="fh" aria-label="Lọc theo hạn">
+            <option value="">Mọi hạn</option>
+            <option value="td">Hạn hôm nay</option>
+            <option value="wk">Trong 7 ngày</option>
+            <option value="no">Chưa có hạn</option>
+            <option value="od">Quá hạn</option>
+          </select>
+          <select id="ftt" aria-label="Lọc theo tình trạng">
+            <option value="">Mọi tình trạng</option>
+            <option value="missing">Chưa cập nhật tình trạng</option>
+          </select>
+          <button type="button" class="button button-quiet" id="clear-filters">Xóa bộ lọc</button>
+        </div>
+        <div class="table-toolbar">
+          <p id="cnt" aria-live="polite">Đang tải danh sách...</p>
+          <label class="page-size-control">Hiển thị
+            <select id="page-size" aria-label="Số nhiệm vụ mỗi trang">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+            mỗi trang
+          </label>
+        </div>
+        <div class="tw">
+          <table id="task-table">
+            <thead>
+              <tr>
+                <th aria-sort="ascending"><button type="button" class="sort-button" data-sort="stt">STT</button></th>
+                <th aria-sort="none"><button type="button" class="sort-button" data-sort="document">Văn bản</button></th>
+                <th aria-sort="none"><button type="button" class="sort-button" data-sort="content">Nội dung</button></th>
+                <th aria-sort="none"><button type="button" class="sort-button" data-sort="product">Sản phẩm / kết quả</button></th>
+                <th aria-sort="none"><button type="button" class="sort-button" data-sort="specialist">Chuyên viên</button></th>
+                <th aria-sort="none"><button type="button" class="sort-button" data-sort="deadline">Hạn</button></th>
+                <th aria-sort="none"><button type="button" class="sort-button" data-sort="assessment">Đánh giá hạn</button></th>
+                <th aria-sort="none"><button type="button" class="sort-button" data-sort="status">Tình trạng</button></th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <nav class="pagination" aria-label="Phân trang danh sách nhiệm vụ">
+          <button type="button" class="button button-secondary" id="prev-page" disabled>Trước</button>
+          <span id="page-indicator" aria-live="polite">Trang 1 / 1</span>
+          <button type="button" class="button button-secondary" id="next-page" disabled>Tiếp</button>
+        </nav>
+      </section>
+    </section>
 
-    <section class="panel" id="ds">
-      <h2>Danh sách nhiệm vụ</h2>
-      <div class="tools">
-        <input id="q" type="search" placeholder="Tìm theo văn bản, nội dung hoặc sản phẩm kết quả" aria-label="Tìm kiếm">
-        <select id="fs" aria-label="Lọc theo Sheet">
-          <option value="">Lãnh đạo UBND xã</option>
-        </select>
-        <select id="fcv" aria-label="Chuyên viên"></select>
-        <select id="fpb" aria-label="Phòng chuyên môn"></select>
-        <select id="fld" aria-label="Lãnh đạo"></select>
-        <select id="fh" aria-label="Hạn">
-          <option value="">Mọi hạn</option>
-          <option value="td">Hạn hôm nay</option>
-          <option value="wk">Trong 7 ngày</option>
-          <option value="no">Chưa có hạn</option>
-          <option value="od">Quá hạn</option>
-        </select>
+    <section class="view-panel" id="panel-overdue" role="tabpanel" aria-labelledby="tab-overdue" tabindex="0" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">CẦN QUAN TÂM</p>
+          <h2>Theo dõi văn bản quá hạn</h2>
+        </div>
+        <p class="section-help">Chọn tên chuyên viên để mở danh sách nhiệm vụ quá hạn.</p>
       </div>
-      <div class="tw">
-        <table>
-          <thead>
-            <tr><th>STT</th><th>Văn bản</th><th>Nội dung</th><th>Sản phẩm/Văn bản kết quả</th><th>Chuyên viên</th><th>Hạn</th><th>Đánh giá hạn</th><th>Tình trạng</th></tr>
-          </thead>
-          <tbody id="tb"></tbody>
-        </table>
+      <section class="panel">
+        <h2>Tổng hợp theo lãnh đạo UBND xã</h2>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Lãnh đạo UBND xã</th><th>Văn bản quá hạn</th><th>Chưa hoàn thành</th><th>Hoàn thành sau hạn</th><th>Cần rà soát hạn</th>
+              </tr>
+            </thead>
+            <tbody id="od-tb"></tbody>
+          </table>
+        </div>
+        <div class="panel-heading subheading">
+          <div>
+            <h2>Quá hạn theo chuyên viên</h2>
+            <p>Nội dung gạch chân có thể chọn để tra cứu chi tiết</p>
+          </div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr><th>Chuyên viên</th><th>Quá hạn</th><th>Chưa hoàn thành</th><th>Hoàn thành sau hạn</th></tr>
+            </thead>
+            <tbody id="od-cv"></tbody>
+          </table>
+        </div>
+        <p class="note" id="od-note"></p>
+      </section>
+    </section>
+
+    <section class="view-panel" id="panel-assignment" role="tabpanel" aria-labelledby="tab-assignment" tabindex="0" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">NGUỒN LỰC &amp; KẾT QUẢ</p>
+          <h2>Phân công và hiệu suất</h2>
+        </div>
+        <p class="section-help">Xem khối lượng công việc và tỷ lệ hoàn thành theo đơn vị, cá nhân.</p>
       </div>
-      <p class="sub" id="cnt" style="margin:10px 0 0"></p>
+      <section class="panel">
+        <h2>Tỷ lệ theo chuyên viên</h2>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr><th>Chuyên viên</th><th>Số nhiệm vụ</th><th>Tỷ lệ được giao</th><th>Đã xử lý</th><th>Tỷ lệ hoàn thành</th></tr>
+            </thead>
+            <tbody id="tl-cv"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>Phòng chuyên môn</h2>
+          <p class="panel-hint">Chọn đơn vị để lọc danh sách nhiệm vụ.</p>
+          <div class="pbs" id="pbs"></div>
+        </section>
+        <section class="panel">
+          <h2>Lãnh đạo phụ trách</h2>
+          <p class="panel-hint">Chọn lãnh đạo để lọc danh sách nhiệm vụ.</p>
+          <div class="pbs" id="lds"></div>
+        </section>
+      </div>
     </section>
   </main>
 
-  <!-- Thư viện bên ngoài -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
-  <!-- Modules hệ thống theo đúng thứ tự phụ thuộc -->
   <script src="assets/js/config.js?v=20261221-all-three-tabs"></script>
   <script src="assets/data/default-data.js"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/state.js?v=20261221-gid624982172"></script>
   <script src="assets/js/analytics.js"></script>
-  <script src="assets/js/render.js?v=20261222-product-result"></script>
-  <script src="assets/js/excel-io.js?v=20261222-export-stt-ascending"></script>
-  <script src="assets/js/gsheets-sync.js?v=20261221-gid624982172"></script>
-  <script src="assets/js/app.js?v=20261222-dashboard-nav"></script>
+  <script src="assets/js/render.js?v=20261222-professional-dashboard"></script>
+  <script src="assets/js/excel-io.js?v=20261222-professional-dashboard"></script>
+  <script src="assets/js/gsheets-sync.js?v=20261222-professional-dashboard"></script>
+  <script src="assets/js/app.js?v=20261222-professional-dashboard"></script>
 </body>
 </html>

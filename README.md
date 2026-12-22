@@ -6,6 +6,13 @@
 
 Mở `index.html` bằng trình duyệt hoặc phục vụ thư mục này qua một web server tĩnh.
 
+## Tính năng
+
+- Chia dashboard thành Tổng quan, Nhiệm vụ, Quá hạn và Phân công & hiệu suất.
+- Chọn thẻ chỉ số để mở nhanh danh sách tương ứng; tìm kiếm, lọc và sắp xếp nhiệm vụ.
+- Danh sách chia trang để dễ theo dõi; có thể xuất Excel theo bộ lọc hiện tại.
+- Có giao diện sáng/tối và tự đồng bộ Google Sheets mỗi 30 giây.
+
 ## Cấu hình riêng tư
 
 Dashboard đọc dữ liệu chỉ-đọc từ các trang tính Google Sheets được cấu hình bằng mã `gid`. ID bảng tính và mã trang tính là công khai; chủ sở hữu phải cho phép truy cập công khai.

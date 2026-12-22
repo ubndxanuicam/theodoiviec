@@ -42,7 +42,6 @@ window.ExcelIO = {
 
   initExport() {
     const bx = document.getElementById("xl");
-    const m2 = document.getElementById("msg");
     bx.hidden = false;
 
     bx.onclick = () => {
@@ -66,7 +65,7 @@ window.ExcelIO = {
         });
 
         if (!selectedTasks.length) {
-          m2.textContent = `Hiện không có nhiệm vụ khớp bộ lọc${cs ? " của " + cs : ""}.`;
+          window.DashboardStatus.set("error", `Hiện không có nhiệm vụ khớp bộ lọc${cs ? " của " + cs : ""}.`);
           return;
         }
 
@@ -159,10 +158,10 @@ window.ExcelIO = {
         link.click();
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        m2.textContent = `Đã xuất ${selectedTasks.length} nhiệm vụ${deadlineFilter === "od" ? " quá hạn" : ""}${cs ? " của " + cs : ""}.`;
+        window.DashboardStatus.set("success", `Đã xuất ${selectedTasks.length} nhiệm vụ${deadlineFilter === "od" ? " quá hạn" : ""}${cs ? " của " + cs : ""}.`);
       } catch (error) {
         console.error("Excel export failed.", error);
-        m2.textContent = `Chưa xuất được file Excel: ${error.message}`;
+        window.DashboardStatus.set("error", `Chưa xuất được file Excel: ${error.message}`);
       }
     };
   }

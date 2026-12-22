@@ -4,7 +4,6 @@ window.GSheetsSync = {
     if (!GSHEET_ID || !SHEETS.length) return;
 
     const b = document.getElementById("gs");
-    const msg = document.getElementById("msg");
     b.hidden = false;
 
     const requestSheet = sheet => new Promise((resolve, reject) => {
@@ -47,7 +46,7 @@ window.GSheetsSync = {
     const load = async () => {
       if (b.disabled) return;
       b.disabled = true;
-      msg.textContent = "Đang đọc Google Sheet...";
+      window.DashboardStatus.set("loading", "Đang đọc Google Sheets...");
       try {
         const rows = [];
         const t = value => window.Utils.t(value);
@@ -101,10 +100,10 @@ window.GSheetsSync = {
         window.Renderer.drawTable();
 
         document.getElementById("src").textContent = `Văn phòng HĐND và UBND xã Núi Cấm · Đọc lúc ${new Date().toLocaleString("vi-VN")}`;
-        msg.textContent = `Đã cập nhật ${rows.length} nhiệm vụ.`;
+        window.DashboardStatus.set("success", `Đã cập nhật ${rows.length} nhiệm vụ.`);
       } catch (error) {
         console.error("Google Sheets sync failed.", error);
-        msg.textContent = `Chưa cập nhật được Google Sheets: ${error.message}`;
+        window.DashboardStatus.set("error", `Chưa cập nhật được Google Sheets: ${error.message}`);
       } finally {
         b.disabled = false;
       }

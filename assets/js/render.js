@@ -1,4 +1,8 @@
 window.Renderer = {
+  page: 1,
+  sortKey: "stt",
+  sortDirection: "asc",
+
   renderAll() {
     window.AppState.updateToday();
     const { R, td } = window.AppState;
@@ -12,7 +16,7 @@ window.Renderer = {
       ...window.APP_CONFIG.SHEETS.map(sheet => sheet.label),
       ...window.AppState.ALL.map(r => r[0])
     ])].filter(Boolean);
-    sheetSelect.innerHTML = `<option value="">Lãnh đạo UBND xã</option>` +
+    sheetSelect.innerHTML = `<option value="">Tất cả lãnh đạo</option>` +
       sheets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
     sheetSelect.value = sheets.includes(selectedSheet) ? selectedSheet : "";
     window.AppState.tab = sheetSelect.value;
@@ -23,14 +27,16 @@ window.Renderer = {
     const od = R.filter(r => ["q", "t"].includes(getOverdueStatus(r))).length;
     const wk = hd.filter(r => { const d = window.AppState.dd(r[8]); return d >= 0 && d <= 7; }).length;
     const no = R.length - hd.length;
+    document.getElementById("nav-task-count").textContent = R.length;
+    document.getElementById("nav-overdue-count").textContent = od;
     document.getElementById("kpis").innerHTML = [
-      ["Tổng nhiệm vụ", R.length, ""],
-      ["Hạn hôm nay", due, "hot"],
-      ["Quá hạn", od, od ? "hot" : ""],
-      ["Hạn trong 7 ngày", wk, ""],
-      ["Chưa có hạn", no, ""],
-      ["Chưa cập nhật tình trạng", R.filter(r => r[10] === "Chưa cập nhật").length, ""]
-    ].map(k => `<div class="k ${k[2]}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("");
+      ["Tổng nhiệm vụ", R.length, "", "all"],
+      ["Hạn hôm nay", due, "hot", "td"],
+      ["Quá hạn", od, od ? "hot" : "", "od"],
+      ["Hạn trong 7 ngày", wk, "", "wk"],
+      ["Chưa có hạn", no, "", "no"],
+      ["Chưa cập nhật tình trạng", R.filter(r => r[10] === "Chưa cập nhật").length, "", "missing"]
+    ].map(k => `<button type="button" class="k ${k[2]}" data-filter="${k[3]}"><b>${k[1]}</b><span>${k[0]}</span></button>`).join("");
 
     // 2. Timeline
     const days = {};
@@ -38,7 +44,7 @@ window.Renderer = {
     const ks = Object.keys(days).sort();
     const mx = Math.max(...Object.values(days), 1);
     document.getElementById("tl").innerHTML = ks.map(k =>
-      `<div class="day${k === td ? " t" : ""}"><b>${days[k]}</b><i style="height:${days[k] / mx * 100}px"></i>${fm(k)}</div>`
+      `<div class="day${k === td ? " t" : ""}"><b>${days[k]}</b><i style="height:${days[k] / mx * 100}px"></i>${fm(k)}${k.slice(0, 4) === td.slice(0, 4) ? "" : "/" + k.slice(2, 4)}</div>`
     ).join("");
 
     // 3. Biểu đồ thanh ngang
@@ -64,7 +70,7 @@ window.Renderer = {
       const t = s2.filter(x => x === "t").length;
       const z = s2.filter(x => x === "rs").length;
       tot[1] += q; tot[2] += t; tot[3] += z;
-      return `<tr><td>${sheet.label}</td><td>${q + t}</td><td>${q}</td><td>${t}</td><td>${z}</td></tr>`;
+      return `<tr><td>${esc(sheet.label)}</td><td>${q + t}</td><td>${q}</td><td>${t}</td><td>${z}</td></tr>`;
     }).join("") + `<tr style="font-weight:700"><td>Tổng</td><td>${tot[1] + tot[2]}</td><td>${tot[1]}</td><td>${tot[2]}</td><td>${tot[3]}</td></tr>`;
 
     // 5. Quá hạn theo chuyên viên
@@ -111,11 +117,11 @@ window.Renderer = {
     const unnamedDepts = deptOptions.filter(x => x[0] === "Chưa ghi");
     document.getElementById("fpb").innerHTML = `<option value="">Mọi phòng</option>` +
       [...orderedDepts, ...otherDepts, ...unnamedDepts].map(x => `<option>${esc(x[0])}</option>`).join("");
-    document.getElementById("fld").innerHTML = `<option value="">Lãnh đạo Văn phòng HĐND &amp; UBND</option>` + cnt(R, 4).map(x => `<option>${esc(x[0])}</option>`).join("");
+    document.getElementById("fld").innerHTML = `<option value="">Mọi lãnh đạo</option>` + cnt(R, 4).map(x => `<option>${esc(x[0])}</option>`).join("");
     const cvOptions = cnt(R, 6);
     const namedCvOptions = cvOptions.filter(x => x[0] !== "Chưa ghi");
     const unnamedCvOptions = cvOptions.filter(x => x[0] === "Chưa ghi");
-    document.getElementById("fcv").innerHTML = `<option value="">Chuyên viên Văn phòng HĐND &amp; UBND</option>` +
+    document.getElementById("fcv").innerHTML = `<option value="">Mọi chuyên viên</option>` +
       [...namedCvOptions, ...unnamedCvOptions].map(x => `<option>${esc(x[0])}</option>`).join("");
 
     this.renderCards("pbs", 5, 6, "data-p");
@@ -140,28 +146,55 @@ window.Renderer = {
   drawTable() {
     const { R, td, tab } = window.AppState;
     const { esc, fm } = window.Utils;
-    const q = document.getElementById("q").value.toLowerCase();
+    const q = document.getElementById("q").value.trim().toLocaleLowerCase("vi");
     const c = document.getElementById("fcv").value;
     const p = document.getElementById("fpb").value;
     const l = document.getElementById("fld").value;
     const h = document.getElementById("fh").value;
+    const status = document.getElementById("ftt").value;
 
+    const columns = {
+      stt: r => Number(r[1]) || 0,
+      document: r => r[2],
+      content: r => r[3],
+      product: r => r[9],
+      specialist: r => r[6],
+      deadline: r => r[8],
+      assessment: r => window.Analytics.getDeadlineBadge(r).replace(/<[^>]*>/g, ""),
+      status: r => r[10]
+    };
     const L = R.filter(r => {
       const d = window.AppState.dd(r[8]);
       return (!tab || r[0] === tab)
-          && (!q || (r[2] + r[3] + r[9]).toLowerCase().includes(q))
+          && (!q || `${r[2]} ${r[3]} ${r[9]}`.toLocaleLowerCase("vi").includes(q))
           && (!c || r[6] === c)
           && (!p || r[5] === p)
           && (!l || r[4] === l)
+          && (!status || (status === "missing" && r[10] === "Chưa cập nhật"))
           && (!h
             || (h === "td" && r[8] === td)
             || (h === "wk" && d !== null && d >= 0 && d <= 7)
             || (h === "no" && !r[8])
             || (h === "od" && ["q", "t"].includes(window.Analytics.getOverdueStatus(r))));
+    }).sort((a, b) => {
+      const getValue = columns[this.sortKey] || columns.stt;
+      const left = getValue(a);
+      const right = getValue(b);
+      if (left == null || left === "") return right == null || right === "" ? 0 : 1;
+      if (right == null || right === "") return -1;
+      const comparison = typeof left === "number" && typeof right === "number"
+        ? left - right
+        : String(left).localeCompare(String(right), "vi", { numeric: true, sensitivity: "base" });
+      return this.sortDirection === "asc" ? comparison : -comparison;
     });
 
     window.AppState.LX = L;
-    document.getElementById("tb").innerHTML = L.map(r => {
+    const pageSize = Number(document.getElementById("page-size").value) || 25;
+    const pageCount = Math.ceil(L.length / pageSize);
+    this.page = Math.min(Math.max(this.page, 1), Math.max(pageCount, 1));
+    const firstIndex = L.length ? (this.page - 1) * pageSize : 0;
+    const pageRows = L.slice(firstIndex, firstIndex + pageSize);
+    document.getElementById("tb").innerHTML = pageRows.map(r => {
       const u = r[8] && r[8] <= td;
       return `<tr>
         <td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[9]) || "-"}</td><td>${esc(r[6])}</td>
@@ -171,6 +204,32 @@ window.Renderer = {
       </tr>`;
     }).join("") || `<tr><td colspan="8">Không có nhiệm vụ khớp bộ lọc. Hãy xóa bớt điều kiện lọc.</td></tr>`;
 
-    document.getElementById("cnt").textContent = `Hiển thị ${L.length} / ${R.length} nhiệm vụ`;
+    const lastIndex = Math.min(firstIndex + pageSize, L.length);
+    document.getElementById("cnt").textContent = L.length
+      ? `Hiển thị ${firstIndex + 1}–${lastIndex} / ${L.length} nhiệm vụ phù hợp (${R.length} tổng)`
+      : `Không có nhiệm vụ phù hợp (${R.length} tổng).`;
+    const activeFilters = [q, tab, c, p, l, h, status].filter(Boolean).length;
+    document.getElementById("task-summary").textContent = activeFilters
+      ? `${activeFilters} bộ lọc đang áp dụng · ${L.length} nhiệm vụ phù hợp.`
+      : `Đang theo dõi ${R.length} nhiệm vụ.`;
+    document.getElementById("page-indicator").textContent = `Trang ${this.page} / ${pageCount || 1}`;
+    document.getElementById("prev-page").disabled = this.page <= 1;
+    document.getElementById("next-page").disabled = !pageCount || this.page >= pageCount;
+    document.querySelectorAll("#task-table thead th").forEach(th => th.setAttribute("aria-sort", "none"));
+    const activeSort = document.querySelector(`#task-table [data-sort="${this.sortKey}"]`);
+    if (activeSort) {
+      activeSort.closest("th").setAttribute("aria-sort", this.sortDirection === "asc" ? "ascending" : "descending");
+    }
+  },
+
+  sortBy(key) {
+    if (key === this.sortKey) {
+      this.sortDirection = this.sortDirection === "asc" ? "desc" : "asc";
+    } else {
+      this.sortKey = key;
+      this.sortDirection = "asc";
+    }
+    this.page = 1;
+    this.drawTable();
   }
 };
