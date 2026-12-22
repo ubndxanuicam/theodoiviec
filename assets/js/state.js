@@ -29,6 +29,7 @@ window.AppState = {
       if (/^Phòng Văn hóa(?: - Xã hội)?$/i.test(name)) return "Phòng Văn hóa - Xã hội";
       if (/^(?:Văn phòng|VP) HĐND và UBND$/i.test(name)) return "Văn phòng HĐND và UBND";
       if (/^(?:Các cơ quan, đơn vị trực thuộc|Các cơ quan, đơn vị, các ấp)$/i.test(name)) return "Các cơ quan, đơn vị, các ấp";
+      if (/^(?:Các )?ph[oò]ng, ban chuyên môn$/i.test(name)) return "Các phòng, cơ quan chuyên môn";
       return name;
     };
     const normLeader = r => {
