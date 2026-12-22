@@ -12,7 +12,7 @@ window.Renderer = {
       ...window.APP_CONFIG.SHEETS.map(sheet => sheet.label),
       ...window.AppState.ALL.map(r => r[0])
     ])].filter(Boolean);
-    sheetSelect.innerHTML = `<option value="">Tất cả nguồn</option>` +
+    sheetSelect.innerHTML = `<option value="">Lãnh đạo UBND xã</option>` +
       sheets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
     sheetSelect.value = sheets.includes(selectedSheet) ? selectedSheet : "";
     window.AppState.tab = sheetSelect.value;
@@ -42,15 +42,18 @@ window.Renderer = {
     ).join("");
 
     // 3. Biểu đồ thanh ngang
-    const renderBars = (id, colIdx) => {
-      const c = cnt(R, colIdx);
+    const renderBars = (id, colIdx, unnamedLast) => {
+      const values = cnt(R, colIdx);
+      const c = unnamedLast
+        ? values.filter(x => x[0] !== "Chưa ghi").concat(values.filter(x => x[0] === "Chưa ghi"))
+        : values;
       const maxVal = c.length ? c[0][1] : 1;
       document.getElementById(id).innerHTML = c.map(x =>
         `<div class="row"><span>${esc(x[0])}</span><div><i style="width:${x[1] / maxVal * 100}%"></i></div><em>${x[1]}</em></div>`
       ).join("");
     };
     renderBars("b-cv", 6);
-    renderBars("b-pb", 5);
+    renderBars("b-pb", 5, true);
     renderBars("b-ld", 4);
 
     // 4. Bảng tổng hợp quá hạn
@@ -72,7 +75,11 @@ window.Renderer = {
         (cvm[r[6]] = cvm[r[6]] || [0, 0])[x === "q" ? 0 : 1]++;
       }
     });
-    const cvl = Object.keys(cvm).sort((a, b) => (cvm[b][0] + cvm[b][1]) - (cvm[a][0] + cvm[a][1]));
+    const cvl = Object.keys(cvm).sort((a, b) => {
+      if (a === "Chưa ghi") return b === "Chưa ghi" ? 0 : 1;
+      if (b === "Chưa ghi") return -1;
+      return (cvm[b][0] + cvm[b][1]) - (cvm[a][0] + cvm[a][1]);
+    });
     document.getElementById("od-cv").innerHTML = cvl.length
       ? cvl.map(k => `<tr data-cv="${esc(k)}" style="cursor:pointer"><td><u>${esc(k)}</u></td><td>${cvm[k][0] + cvm[k][1]}</td><td>${cvm[k][0]}</td><td>${cvm[k][1]}</td></tr>`).join("")
       : `<tr><td colspan="4">Không có văn bản quá hạn</td></tr>`;
@@ -80,15 +87,36 @@ window.Renderer = {
       `Tính đến ngày ${window.Utils.formatFullDate(td)}. Cột “Cần rà soát hạn” là dòng ghi sai năm của hạn, chưa tính vào số quá hạn.`;
 
     // 6. Tỷ lệ theo chuyên viên
-    document.getElementById("tl-cv").innerHTML = cnt(R, 6).map(x => {
+    const cvCounts = cnt(R, 6);
+    const namedCv = cvCounts.filter(x => x[0] !== "Chưa ghi");
+    const unnamedCv = cvCounts.filter(x => x[0] === "Chưa ghi");
+    document.getElementById("tl-cv").innerHTML = [...namedCv, ...unnamedCv].map(x => {
       const doneCount = R.filter(r => r[6] === x[0] && isDone(r)).length;
       return `<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${pc(x[1], R.length)}</td><td>${doneCount}</td><td>${pc(doneCount, x[1])}</td></tr>`;
     }).join("");
 
     // 7. Select options & Cards phân loại
-    document.getElementById("fpb").innerHTML = `<option value="">Mọi phòng</option>` + cnt(R, 5).map(x => `<option>${esc(x[0])}</option>`).join("");
+    const deptOptions = cnt(R, 5);
+    const deptOrder = [
+      "Phòng Kinh tế",
+      "Phòng Văn hóa - Xã hội",
+      "Văn phòng HĐND và UBND",
+      "Công an xã",
+      "Trạm Y tế"
+    ];
+    const orderedDepts = deptOrder
+      .map(name => deptOptions.find(x => x[0] === name))
+      .filter(Boolean);
+    const otherDepts = deptOptions.filter(x => x[0] !== "Chưa ghi" && !deptOrder.includes(x[0]));
+    const unnamedDepts = deptOptions.filter(x => x[0] === "Chưa ghi");
+    document.getElementById("fpb").innerHTML = `<option value="">Mọi phòng</option>` +
+      [...orderedDepts, ...otherDepts, ...unnamedDepts].map(x => `<option>${esc(x[0])}</option>`).join("");
     document.getElementById("fld").innerHTML = `<option value="">Lãnh đạo Văn phòng HĐND &amp; UBND</option>` + cnt(R, 4).map(x => `<option>${esc(x[0])}</option>`).join("");
-    document.getElementById("fcv").innerHTML = `<option value="">Chuyên viên Văn phòng HĐND &amp; UBND</option>` + cnt(R, 6).map(x => `<option>${esc(x[0])}</option>`).join("");
+    const cvOptions = cnt(R, 6);
+    const namedCvOptions = cvOptions.filter(x => x[0] !== "Chưa ghi");
+    const unnamedCvOptions = cvOptions.filter(x => x[0] === "Chưa ghi");
+    document.getElementById("fcv").innerHTML = `<option value="">Chuyên viên Văn phòng HĐND &amp; UBND</option>` +
+      [...namedCvOptions, ...unnamedCvOptions].map(x => `<option>${esc(x[0])}</option>`).join("");
 
     this.renderCards("pbs", 5, 6, "data-p");
     this.renderCards("lds", 4, 5, "data-l");
@@ -121,27 +149,27 @@ window.Renderer = {
     const L = R.filter(r => {
       const d = window.AppState.dd(r[8]);
       return (!tab || r[0] === tab)
-        && (!q || (r[2] + r[3]).toLowerCase().includes(q))
-        && (!c || r[6] === c)
-        && (!p || r[5] === p)
-        && (!l || r[4] === l)
-        && (!h
-          || (h === "td" && r[8] === td)
-          || (h === "wk" && d !== null && d >= 0 && d <= 7)
-          || (h === "no" && !r[8])
-          || (h === "od" && ["q", "t"].includes(window.Analytics.getOverdueStatus(r))));
+          && (!q || (r[2] + r[3] + r[9]).toLowerCase().includes(q))
+          && (!c || r[6] === c)
+          && (!p || r[5] === p)
+          && (!l || r[4] === l)
+          && (!h
+            || (h === "td" && r[8] === td)
+            || (h === "wk" && d !== null && d >= 0 && d <= 7)
+            || (h === "no" && !r[8])
+            || (h === "od" && ["q", "t"].includes(window.Analytics.getOverdueStatus(r))));
     });
 
     window.AppState.LX = L;
     document.getElementById("tb").innerHTML = L.map(r => {
       const u = r[8] && r[8] <= td;
       return `<tr>
-        <td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[6])}</td>
+        <td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[9]) || "-"}</td><td>${esc(r[6])}</td>
         <td><span class="tag${u ? " u" : ""}">${fm(r[8])}</span></td>
         <td>${window.Analytics.getDeadlineBadge(r)}</td>
         <td><span class="tag">${esc(r[10])}</span></td>
       </tr>`;
-    }).join("") || `<tr><td colspan="7">Không có nhiệm vụ khớp bộ lọc. Hãy xóa bớt điều kiện lọc.</td></tr>`;
+    }).join("") || `<tr><td colspan="8">Không có nhiệm vụ khớp bộ lọc. Hãy xóa bớt điều kiện lọc.</td></tr>`;
 
     document.getElementById("cnt").textContent = `Hiển thị ${L.length} / ${R.length} nhiệm vụ`;
   }

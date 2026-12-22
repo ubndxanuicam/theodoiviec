@@ -13,4 +13,3 @@ window.APP_CONFIG = {
   ],
   EXPORT_WIDTHS: [20, 6, 30, 60, 16, 22, 22, 22, 13, 24, 26]
 };
-

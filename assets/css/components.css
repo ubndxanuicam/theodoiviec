@@ -44,3 +44,18 @@ tbody tr:hover { background: var(--soft); }
 .up input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .up:focus-within { outline: 2px solid var(--ac); outline-offset: 2px; }
 #msg { margin-left: 10px; color: var(--mut); font-size: 13px; }
+
+@media (max-width: 640px) {
+  main { padding: 16px 12px 32px; }
+  h1 { padding: 16px 14px 8px; }
+  .sub { padding: 0 14px 14px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .k { padding: 12px; }
+  .k b { font-size: 28px; }
+  .panel { padding: 14px; margin-bottom: 12px; }
+  .grid, .pbs { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .tools input, .tools select { width: 100%; min-width: 0; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #msg { margin-left: 0; overflow-wrap: anywhere; }
+}
